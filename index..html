@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心理機能 診断ガイド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;700;900&family=Shippori+Mincho:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0e13;
+    --surface: #13151e;
+    --surface2: #1a1d28;
+    --border: rgba(255,255,255,0.07);
+    --accent: #7c6af7;
+    --accent2: #f76a8a;
+    --accent3: #6af7c8;
+    --text: #e8e9f0;
+    --muted: #888aa0;
+    --card: #181b26;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{font-size:16px;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Zen Kaku Gothic New',sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ─── Layout ─── */
+  .app{max-width:680px;margin:0 auto;min-height:100vh;position:relative;}
+  .page{display:none;min-height:100vh;flex-direction:column;padding:48px 24px 80px;}
+  .page.active{display:flex;}
+
+  /* ─── Header strip ─── */
+  .hdr{display:flex;align-items:center;gap:10px;margin-bottom:40px;}
+  .hdr-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);}
+  .hdr-label{font-size:.72rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;}
+  .progress-bar{flex:1;height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s;}
+
+  /* ─── Typography ─── */
+  .disp{font-family:'Shippori Mincho',serif;font-size:2.4rem;font-weight:800;line-height:1.2;letter-spacing:-.01em;}
+  .disp span{color:var(--accent);}
+  .sub{font-size:.95rem;color:var(--muted);line-height:1.8;margin-top:16px;}
+  .label{font-size:.7rem;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;margin-bottom:8px;}
+
+  /* ─── Cards / surfaces ─── */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;}
+  .info-card{background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:16px 20px;margin-top:20px;}
+  .info-card p{font-size:.88rem;color:var(--muted);line-height:1.7;}
+
+  /* ─── Buttons ─── */
+  .btn{display:block;width:100%;padding:16px 20px;border:none;border-radius:12px;font-family:'Zen Kaku Gothic New',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#9b6af7);color:#fff;}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,106,247,.4);}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+  .btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-ghost{background:transparent;color:var(--muted);font-size:.88rem;padding:12px;}
+  .btn-ghost:hover{color:var(--text);}
+  .btn-choice{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 18px;color:var(--text);font-family:'Zen Kaku Gothic New',sans-serif;font-size:.92rem;cursor:pointer;transition:all .2s;text-align:left;width:100%;}
+  .btn-choice:hover,.btn-choice.selected{border-color:var(--accent);background:rgba(124,106,247,.1);color:var(--text);}
+  .btn-choice.selected{border-color:var(--accent2);}
+  .btn-stack{display:flex;flex-direction:column;gap:10px;margin-top:24px;}
+  .btn-row{display:flex;gap:10px;margin-top:16px;}
+  .btn-row .btn{flex:1;}
+
+  /* ─── Tabs ─── */
+  .tabs{display:flex;gap:4px;background:var(--surface2);border-radius:10px;padding:4px;margin-bottom:24px;}
+  .tab{flex:1;padding:8px 4px;border:none;background:transparent;color:var(--muted);font-family:'Zen Kaku Gothic New',sans-serif;font-size:.8rem;cursor:pointer;border-radius:7px;transition:all .2s;}
+  .tab.active{background:var(--accent);color:#fff;}
+
+  /* ─── Tab content ─── */
+  .tab-pane{display:none;}
+  .tab-pane.active{display:block;}
+
+  /* ─── Function grid ─── */
+  .func-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+  .func-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;}
+  .func-item .func-name{font-weight:700;font-size:.9rem;margin-bottom:4px;}
+  .func-item .func-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+  .func-item.sensing{border-color:rgba(106,247,200,.25);}
+  .func-item.intuition{border-color:rgba(247,200,106,.25);}
+  .func-item.thinking{border-color:rgba(106,180,247,.25);}
+  .func-item.feeling{border-color:rgba(247,106,138,.25);}
+
+  /* ─── Question area ─── */
+  .q-num{font-size:.75rem;letter-spacing:.12em;color:var(--accent3);margin-bottom:16px;text-transform:uppercase;}
+  .q-text{font-family:'Shippori Mincho',serif;font-size:1.2rem;font-weight:600;line-height:1.6;margin-bottom:4px;}
+
+  /* ─── Result cards ─── */
+  .result-row{display:flex;flex-direction:column;gap:12px;margin:24px 0;}
+  .result-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;align-items:center;gap:16px;}
+  .result-rank{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;flex-shrink:0;}
+  .rank1{background:linear-gradient(135deg,var(--accent),#9b6af7);}
+  .rank2{background:linear-gradient(135deg,var(--accent3),#6ab8f7);}
+  .rank3{background:linear-gradient(135deg,var(--accent2),#f7a06a);}
+  .result-card .func-label{font-size:.7rem;color:var(--muted);margin-bottom:4px;letter-spacing:.1em;}
+  .result-card .func-main{font-size:1.1rem;font-weight:700;}
+  .result-card .func-sub{font-size:.82rem;color:var(--muted);margin-top:4px;line-height:1.5;}
+
+  /* ─── Fit meter ─── */
+  .fit-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;}
+  .fit-btn{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;font-family:'Zen Kaku Gothic New',sans-serif;font-size:.85rem;text-align:center;transition:all .2s;color:var(--text);}
+  .fit-btn:hover,.fit-btn.selected{border-color:var(--accent3);background:rgba(106,247,200,.08);}
+
+  /* ─── Growth tip ─── */
+  .tip-block{background:var(--surface2);border-radius:12px;padding:20px;margin-top:16px;}
+  .tip-block .tip-icon{font-size:1.4rem;margin-bottom:8px;}
+  .tip-block p{font-size:.88rem;color:var(--muted);line-height:1.7;}
+
+  /* ─── Decorative ─── */
+  .deco-circle{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;}
+  .deco1{width:300px;height:300px;background:rgba(124,106,247,.12);top:-60px;right:-80px;}
+  .deco2{width:200px;height:200px;background:rgba(247,106,138,.08);bottom:100px;left:-60px;}
+  .page-inner{position:relative;z-index:1;width:100%;}
+
+  /* ─── Horizontal rule ─── */
+  hr.divider{border:none;border-top:1px solid var(--border);margin:24px 0;}
+
+  /* ─── Highlight tag ─── */
+  .tag{display:inline-block;background:rgba(124,106,247,.15);border:1px solid rgba(124,106,247,.3);border-radius:6px;padding:3px 10px;font-size:.78rem;color:var(--accent);margin-right:6px;margin-bottom:6px;}
+
+  /* ─── Animations ─── */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .page.active .page-inner>*{animation:fadeUp .4s ease both;}
+  .page.active .page-inner>*:nth-child(1){animation-delay:.05s;}
+  .page.active .page-inner>*:nth-child(2){animation-delay:.12s;}
+  .page.active .page-inner>*:nth-child(3){animation-delay:.19s;}
+  .page.active .page-inner>*:nth-child(4){animation-delay:.26s;}
+  .page.active .page-inner>*:nth-child(5){animation-delay:.33s;}
+  .page.active .page-inner>*:nth-child(6){animation-delay:.4s;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ============================================================
+  PAGE 1: はじめに
+============================================================ -->
+<div id="page1" class="page active">
+  <div class="deco-circle deco1"></div>
+  <div class="deco-circle deco2"></div>
+  <div class="page-inner">
+    <div class="hdr">
+      <div class="hdr-dot"></div>
+      <span class="hdr-label">心理機能 診断ガイド</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:14%"></div></div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <span class="tag">仮説ベース</span><span class="tag">自己理解ツール</span>
+    </div>
+
+    <h1 class="disp">あなたの<br><span>心の使い方</span>を<br>探していこう</h1>
+    <p class="sub">正解を当てるのではなく、<br>しっくり来る感覚を大切に進みましょう。<br>まずは仮説で大丈夫です。</p>
+
+    <div class="info-card" style="margin-top:28px;">
+      <p>🔑 タイプ名より、心の使い方の順番を見ていきます<br>💡 行動ではなく、心の中の基準を見ます<br>🌱 人は8つの機能を全部使えます</p>
+    </div>
+
+    <div class="btn-stack" style="margin-top:36px;">
+      <button class="btn btn-primary" onclick="goto(2)">はじめる</button>
+      <button class="btn btn-secondary" onclick="goto(2)">基本から見る</button>
+    </div>
+
+    <button class="btn btn-ghost" onclick="goto(3)" style="margin-top:8px;">主機能を探しにいく →</button>
+  </div>
+</div>
+
+<!-- ============================================================
+  PAGE 2: 心理機能の基本
+============================================================ -->
+<div id="page2" class="page">
+  <div class="deco-circle deco1"></div>
+  <div class="page-inner">
+    <div class="hdr">
+      <div class="hdr-dot"></div>
+      <span class="hdr-label">基礎知識</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:28%"></div></div>
+    </div>
+
+    <div class="label">第2章</div>
+    <h2 class="disp" style="font-size:1.9rem;">心理機能の<span>基本</span></h2>
+
+    <div class="tabs" style="margin-top:24px;">
+      <button class="tab active" onclick="switchTab(this,'tab-what')">とは？</button>
+      <button class="tab" onclick="switchTab(this,'tab-8')">8つの機能</button>
+      <button class="tab" onclick="switchTab(this,'tab-order')">機能の順番</button>
+      <button class="tab" onclick="switchTab(this,'tab-notes')">注意点</button>
+    </div>
+
+    <!-- Tab: 心理機能とは -->
+    <div id="tab-what" class="tab-pane active">
+      <p class="sub" style="margin-top:0;">心理機能とは、私たちが情報を認識・判断する際の「心の使い方」のパターンです。誰でも8つすべての機能を持っていますが、<strong style="color:var(--text);">どれをどの順番で使いやすいか</strong>がタイプを決めます。</p>
+      <div class="info-card" style="margin-top:16px;">
+        <p>🔑 行動ではなく「心の中のプロセス」を見ます<br>💡 外向き・内向きで同じ機能でも使い方が変わります</p>
+      </div>
+    </div>
+
+    <!-- Tab: 8つの機能 -->
+    <div id="tab-8" class="tab-pane">
+      <p class="sub" style="margin-top:0;margin-bottom:16px;font-size:.82rem;">認識機能（世界をどう受け取るか）と判断機能（どう評価するか）に分かれます。</p>
+      <div class="func-grid">
+        <div class="func-item sensing">
+          <div class="func-name">🏠 Si 内的感覚</div>
+          <div class="func-desc">過去の経験・慣れた感覚を基準にする</div>
+        </div>
+        <div class="func-item sensing">
+          <div class="func-name">🌍 Se 外的感覚</div>
+          <div class="func-desc">今この瞬間の現実に即反応する</div>
+        </div>
+        <div class="func-item intuition">
+          <div class="func-name">🔮 Ni 内的直観</div>
+          <div class="func-desc">本質・未来の流れを読む</div>
+        </div>
+        <div class="func-item intuition">
+          <div class="func-name">💡 Ne 外的直観</div>
+          <div class="func-desc">外の可能性・アイデアを広げる</div>
+        </div>
+        <div class="func-item thinking">
+          <div class="func-name">⚙️ Ti 内的思考</div>
+          <div class="func-desc">内側の論理・整合性を整える</div>
+        </div>
+        <div class="func-item thinking">
+          <div class="func-name">📊 Te 外的思考</div>
+          <div class="func-desc">効率・結果を現実で進める</div>
+        </div>
+        <div class="func-item feeling">
+          <div class="func-name">💜 Fi 内的感情</div>
+          <div class="func-desc">自分の本音・価値観で判断する</div>
+        </div>
+        <div class="func-item feeling">
+          <div class="func-name">🌐 Fe 外的感情</div>
+          <div class="func-desc">人との関係・場の調和を整える</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: 機能の順番 -->
+    <div id="tab-order" class="tab-pane">
+      <div class="btn-stack" style="gap:8px;">
+        <div class="card" style="padding:16px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="result-rank rank1" style="width:36px;height:36px;font-size:.75rem;">メイン</div>
+            <div>
+              <div style="font-weight:700;">メイン機能（主機能）</div>
+              <div style="font-size:.8rem;color:var(--muted);">最も自然に出る機能。自分らしさの核心</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding:16px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="result-rank rank2" style="width:36px;height:36px;font-size:.75rem;">サブ</div>
+            <div>
+              <div style="font-weight:700;">サブ機能（補助機能）</div>
+              <div style="font-size:.8rem;color:var(--muted);">意識すると伸びる。才能を安定させる鍵</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding:16px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="result-rank rank3" style="width:36px;height:36px;font-size:.72rem;">第3</div>
+            <div>
+              <div style="font-weight:700;">第3機能</div>
+              <div style="font-size:.8rem;color:var(--muted);">好きだけど未熟。疲れると逃げ場になりやすい</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding:16px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="result-rank" style="width:36px;height:36px;font-size:.72rem;background:linear-gradient(135deg,#555,#333);">劣勢</div>
+            <div>
+              <div style="font-weight:700;">劣勢機能</div>
+              <div style="font-size:.8rem;color:var(--muted);">超苦手な機能。疲弊時に突発的に暴走しやすい</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: 注意点 -->
+    <div id="tab-notes" class="tab-pane">
+      <div class="info-card">
+        <p>⚠️ <strong style="color:var(--text);">行動だけで判断しない</strong><br>外側の様子ではなく、心の中のプロセスを見ます。</p>
+      </div>
+      <div class="info-card" style="margin-top:12px;border-color:var(--accent2);">
+        <p>🧠 <strong style="color:var(--text);">タイプは道具</strong><br>「私はこのタイプだから〜」と固定しないこと。あくまで自己理解のための仮説です。</p>
+      </div>
+      <div class="info-card" style="margin-top:12px;border-color:var(--accent3);">
+        <p>🌱 <strong style="color:var(--text);">健全な状態で答える</strong><br>精神状態が不安定な時や、理想の自分で答えると結果がずれやすくなります。</p>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goto(1)">← 戻る</button>
+      <button class="btn btn-primary" onclick="goto(3)">主機能を探す →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  PAGE 3: 主機能を探す
+============================================================ -->
+<div id="page3" class="page">
+  <div class="deco-circle deco1" style="background:rgba(106,247,200,.1);"></div>
+  <div class="page-inner">
+    <div class="hdr">
+      <div class="hdr-dot" style="background:var(--accent3);"></div>
+      <span class="hdr-label">主機能を探す</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:42%"></div></div>
+    </div>
+
+    <div class="label">第3章</div>
+    <h2 class="disp" style="font-size:1.9rem;">あなたの<span style="color:var(--accent3);">主機能</span>を<br>探していこう</h2>
+    <p class="sub">しっくり来るものを選んでください。<br>子どもの頃の自分や、疲れた時の自分も参考に。</p>
+
+    <!-- Q1 -->
+    <div id="q3-1" style="margin-top:28px;">
+      <div class="q-num">質問 1 / 5</div>
+      <p class="q-text">何かを理解するとき、まず頼りにしやすいのはどれですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q3-1','Si')">🏠 過去の経験や慣れている感覚</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-1','Se')">🌍 目の前の現実や今の変化</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-1','Ni')">🔮 物事の意味や流れ、本質</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-1','Ne')">💡 そこから広がる可能性や発想</button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div id="q3-2" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 2 / 5</div>
+      <p class="q-text">何かを判断するとき、自然に大切にしやすいのはどれですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q3-2','Ti')">⚙️ 自分の中で筋が通っていること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-2','Te')">📊 現実的に結果が出ること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-2','Fi')">💜 自分の本音や価値観に合うこと</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-2','Fe')">🌐 人との関係や場の調和が保てること</button>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div id="q3-3" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 3 / 5</div>
+      <p class="q-text">疲れていても、ついやってしまう考え方はどれに近いですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q3-3','Si')">🏠 慣れたやり方や安心できる感覚に戻る</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-3','Se')">🌍 目の前のことにすぐ反応する</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-3','Ni')">🔮 この先どうなるか、流れを読む</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-3','Ne')">💡 別の可能性や他の見方を考える</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-3','Ti')">⚙️ 理屈や仕組みを整理する</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-3','Te')">📊 効率や進め方を考える</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-3','Fi')">💜 自分の本当の気持ちを確かめる</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-3','Fe')">🌐 相手の気持ちや場の空気を気にする</button>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div id="q3-4" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 4 / 5</div>
+      <p class="q-text">「自分らしい」と感じやすいのはどの状態ですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q3-4','Si')">🏠 よく知っていることを丁寧に扱えている時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-4','Se')">🌍 目の前のことにすばやく対応できている時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-4','Ni')">🔮 物事の本質や未来の方向が見えている時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-4','Ne')">💡 アイデアが次々に広がっている時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-4','Ti')">⚙️ 納得できる理屈が組み立っている時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-4','Te')">📊 物事が実際に進んでいる時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-4','Fi')">💜 自分の本心に正直でいられる時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-4','Fe')">🌐 人との空気がうまく整っている時</button>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div id="q3-5" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 5 / 5</div>
+      <p class="q-text">子どもの頃から自然にやりがちだったのはどれですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q3-5','Si')">🏠 前の経験を思い出して比べる</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-5','Se')">🌍 実際に見たり触ったりして確かめる</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-5','Ni')">🔮 一人で意味や先の流れを考える</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-5','Ne')">💡 空想したり、いろいろ思いつく</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-5','Ti')">⚙️ なぜそうなるか理屈で考える</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-5','Te')">📊 どうすればうまく進むか考える</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-5','Fi')">💜 自分が好きか嫌いかを大事にする</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q3-5','Fe')">🌐 周りがどう感じるかを気にする</button>
+      </div>
+    </div>
+
+    <!-- Result area -->
+    <div id="result3" style="display:none;margin-top:28px;">
+      <div class="label">あなたの主機能の候補</div>
+      <div class="card" style="margin-top:8px;">
+        <div id="result3-text" style="font-size:1.05rem;font-weight:700;line-height:1.6;"></div>
+        <p style="font-size:.82rem;color:var(--muted);margin-top:8px;">まだ仮説で大丈夫です。次にサブ機能を見ると、しっくり感が高まります。</p>
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-secondary" onclick="resetPage3()">もう一度考える</button>
+        <button class="btn btn-primary" onclick="goto(4)">サブ機能を探す →</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:20px;" id="nav3">
+      <button class="btn btn-secondary" onclick="goto(2)">← 戻る</button>
+      <button class="btn btn-ghost" onclick="showHint3()">ヒントを見る</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  PAGE 4: サブ機能を探す
+============================================================ -->
+<div id="page4" class="page">
+  <div class="deco-circle deco1" style="background:rgba(106,180,247,.1);"></div>
+  <div class="page-inner">
+    <div class="hdr">
+      <div class="hdr-dot" style="background:#6ab8f7;"></div>
+      <span class="hdr-label">サブ機能を探す</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:57%"></div></div>
+    </div>
+
+    <div class="label">第4章</div>
+    <h2 class="disp" style="font-size:1.9rem;">あなたの<span style="color:#6ab8f7;">サブ機能</span>を<br>探していこう</h2>
+    <p class="sub">サブ機能は「少し意識すると伸びる機能」です。<br>少し苦手でも、必要だと感じるなら候補の可能性があります。</p>
+
+    <!-- Q4-1 -->
+    <div id="q4-1" style="margin-top:28px;">
+      <div class="q-num">質問 1 / 4</div>
+      <p class="q-text">あなたが前に進みやすくなるのは、どんな力が加わった時ですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q4-1','Ne')">💡 新しい可能性や発想が見えた時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-1','Se')">🌍 目の前の現実にしっかり向き合えた時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-1','Ni')">🔮 先の方向性や意味が見えた時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-1','Ti')">⚙️ 理屈や仕組みが整理できた時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-1','Te')">📊 現実的な段取りや結果が見えた時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-1','Fi')">💜 自分の本音がはっきりした時</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-1','Fe')">🌐 人とのつながりが安定した時</button>
+      </div>
+    </div>
+
+    <!-- Q4-2 -->
+    <div id="q4-2" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 2 / 4</div>
+      <p class="q-text">自分ひとりだと偏りやすいけれど、これがあると助かると思うのはどれですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q4-2','Ne')">💡 発想の広がり</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-2','Se')">🌍 現実感覚</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-2','Ni')">🔮 長期的な見通し</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-2','Ti')">⚙️ 論理的な整理</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-2','Te')">📊 実行力と段取り</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-2','Fi')">💜 本音や価値観の確認</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-2','Fe')">🌐 共感や調和</button>
+      </div>
+    </div>
+
+    <!-- Q4-3 -->
+    <div id="q4-3" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 3 / 4</div>
+      <p class="q-text">少し意識すると伸びそうで、使えると成長した感じがするのはどれですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q4-3','Ne')">💡 新しい可能性を見ること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-3','Se')">🌍 今この場の現実に動くこと</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-3','Ni')">🔮 将来の流れや意味を考えること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-3','Ti')">⚙️ 自分の考えを整理すること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-3','Te')">📊 結果を出すために動くこと</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-3','Fi')">💜 自分の本心を大事にすること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-3','Fe')">🌐 人との関係を整えること</button>
+      </div>
+    </div>
+
+    <!-- Q4-4 -->
+    <div id="q4-4" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 4 / 4</div>
+      <p class="q-text">主機能だけでは足りないと感じる時、あなたに必要なのはどれですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q4-4','Ne')">💡 視野を広げること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-4','Se')">🌍 地に足をつけること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-4','Ni')">🔮 先を見通すこと</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-4','Ti')">⚙️ 考えを整理すること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-4','Te')">📊 現実に進めること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-4','Fi')">💜 本音を確かめること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q4-4','Fe')">🌐 人とつながること</button>
+      </div>
+    </div>
+
+    <!-- Result area -->
+    <div id="result4" style="display:none;margin-top:28px;">
+      <div class="label">あなたのサブ機能の候補</div>
+      <div class="card" style="margin-top:8px;">
+        <div id="result4-text" style="font-size:1.05rem;font-weight:700;line-height:1.6;"></div>
+        <p style="font-size:.82rem;color:var(--muted);margin-top:8px;">サブ機能が育つと、あなたの強みが安定しやすくなります。</p>
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-secondary" onclick="resetPage4()">もう一度考える</button>
+        <button class="btn btn-primary" onclick="goto(5)">第3機能を探す →</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:20px;" id="nav4">
+      <button class="btn btn-secondary" onclick="goto(3)">← 戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  PAGE 5: 第3機能を探す
+============================================================ -->
+<div id="page5" class="page">
+  <div class="deco-circle deco1" style="background:rgba(247,106,138,.1);"></div>
+  <div class="page-inner">
+    <div class="hdr">
+      <div class="hdr-dot" style="background:var(--accent2);"></div>
+      <span class="hdr-label">第3機能を探す</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:71%"></div></div>
+    </div>
+
+    <div class="label">第5章</div>
+    <h2 class="disp" style="font-size:1.9rem;">あなたの<span style="color:var(--accent2);">第3機能</span>を<br>探していこう</h2>
+    <p class="sub">第3機能は「好きだけど未熟な機能」。<br>疲れた時や、うまくいかない時にクセとして出やすい機能です。</p>
+
+    <!-- Q5-1 -->
+    <div id="q5-1" style="margin-top:28px;">
+      <div class="q-num">質問 1 / 4</div>
+      <p class="q-text">疲れている時、あなたが戻りやすいのはどれですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q5-1','Si')">🏠 昔のやり方や慣れたこと</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-1','Se')">🌍 その場の刺激や気分</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-1','Ni')">🔮 ひとつの意味や考えへのこだわり</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-1','Ne')">💡 いろいろな可能性ばかり考えること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-1','Ti')">⚙️ 理屈の中に閉じこもること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-1','Te')">📊 結果や効率だけを気にすること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-1','Fi')">💜 自分の気持ちだけを守ること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-1','Fe')">🌐 人の気持ちばかり気にすること</button>
+      </div>
+    </div>
+
+    <!-- Q5-2 -->
+    <div id="q5-2" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 2 / 4</div>
+      <p class="q-text">好きだけれど、使いすぎると偏りやすいと感じるのはどれですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q5-2','Si')">🏠 安心できる慣れたやり方</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-2','Se')">🌍 その場の勢いや刺激</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-2','Ni')">🔮 深い意味づけや先読み</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-2','Ne')">💡 発想を広げ続けること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-2','Ti')">⚙️ 理屈を考え続けること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-2','Te')">📊 進め方や成果ばかり追うこと</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-2','Fi')">💜 自分の気持ちにこもること</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-2','Fe')">🌐 周りに合わせすぎること</button>
+      </div>
+    </div>
+
+    <!-- Q5-3 -->
+    <div id="q5-3" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 3 / 4</div>
+      <p class="q-text">うまくいかない時、つい自分を守るために使いがちなのはどれですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q5-3','Si')">🏠 前もこうだったから今回も同じだと思う</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-3','Se')">🌍 今はとにかく気分転換したいと思う</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-3','Ni')">🔮 本当の意味が見えないから動けないと思う</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-3','Ne')">💡 もっといい可能性があるはずで決められないと思う</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-3','Ti')">⚙️ まだ理屈が固まっていないから動けないと思う</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-3','Te')">📊 条件が整わないから今は無理だと思う</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-3','Fi')">💜 自分の気持ちが整わないから無理だと思う</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-3','Fe')">🌐 相手や周りがこうだから無理だと思う</button>
+      </div>
+    </div>
+
+    <!-- Q5-4 -->
+    <div id="q5-4" style="margin-top:28px;display:none;">
+      <div class="q-num">質問 4 / 4</div>
+      <p class="q-text">安心したい時に出やすい自分のクセはどれに近いですか？</p>
+      <div class="btn-stack" style="margin-top:16px;">
+        <button class="btn-choice" onclick="selectChoice(this,'q5-4','Si')">🏠 慣れたものに戻る</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-4','Se')">🌍 目の前の刺激に流れる</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-4','Ni')">🔮 ひとつの答えに固執する</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-4','Ne')">💡 別の可能性を考え続ける</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-4','Ti')">⚙️ 理屈を組み立て続ける</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-4','Te')">📊 やるべきことや結果ばかり考える</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-4','Fi')">💜 自分の本音の中にこもる</button>
+        <button class="btn-choice" onclick="selectChoice(this,'q5-4','Fe')">🌐 周囲に合わせて空気を守る</button>
+      </div>
+    </div>
+
+    <!-- Result area -->
+    <div id="result5" style="display:none;margin-top:28px;">
+      <div class="label">あなたの第3機能の候補</div>
+      <div class="card" style="margin-top:8px;">
+        <div id="result5-text" style="font-size:1.05rem;font-weight:700;line-height:1.6;"></div>
+        <p style="font-size:.82rem;color:var(--muted);margin-top:8px;">第3機能は悪いものではありません。うまく使えるとバランスを取る助けになります。</p>
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-secondary" onclick="resetPage5()">もう一度考える</button>
+        <button class="btn btn-primary" onclick="showFinalResult()">結果を見る →</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:20px;" id="nav5">
+      <button class="btn btn-secondary" onclick="goto(4)">← 戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  PAGE 6: 結果表示
+============================================================ -->
+<div id="page6" class="page">
+  <div class="deco-circle deco1"></div>
+  <div class="deco-circle deco2"></div>
+  <div class="page-inner">
+    <div class="hdr">
+      <div class="hdr-dot" style="background:linear-gradient(90deg,var(--accent),var(--accent2));width:16px;border-radius:4px;"></div>
+      <span class="hdr-label">あなたの結果</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+    </div>
+
+    <div class="label">第6章</div>
+    <h2 class="disp" style="font-size:1.9rem;">あなたの心理機能の<br><span>並び</span>（仮説）</h2>
+
+    <div class="result-row" id="result-display" style="margin-top:24px;">
+      <!-- JS で生成 -->
+    </div>
+
+    <div id="result-summary" class="info-card" style="margin-top:0;"></div>
+
+    <hr class="divider">
+
+    <div class="label" style="margin-bottom:12px;">あなたの強み</div>
+    <div id="strength-block"></div>
+
+    <div class="label" style="margin-top:24px;margin-bottom:12px;">成長のヒント</div>
+    <div id="growth-block"></div>
+
+    <hr class="divider">
+
+    <div class="label" style="margin-bottom:12px;">この結果はどれくらいしっくりきますか？</div>
+    <div class="fit-options" id="fit-options">
+      <button class="fit-btn" onclick="selectFit(this)">とてもしっくりくる</button>
+      <button class="fit-btn" onclick="selectFit(this)">まあまあ近い</button>
+      <button class="fit-btn" onclick="selectFit(this)">半分くらい近い</button>
+      <button class="fit-btn" onclick="selectFit(this)">まだよくわからない</button>
+      <button class="fit-btn" onclick="selectFit(this)">少し違う気がする</button>
+    </div>
+    <div id="fit-advice" style="display:none;" class="info-card" style="margin-top:12px;"></div>
+
+    <div class="btn-stack" style="margin-top:28px;">
+      <button class="btn btn-primary" onclick="goto(7)">詳しく見る →</button>
+      <button class="btn btn-secondary" onclick="restartAll()">最初からやり直す</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  PAGE 7: 詳細導線ページ
+============================================================ -->
+<div id="page7" class="page">
+  <div class="deco-circle deco1"></div>
+  <div class="page-inner">
+    <div class="hdr">
+      <div class="hdr-dot"></div>
+      <span class="hdr-label">詳細情報</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+
+    <div class="label">第7章</div>
+    <h2 class="disp" style="font-size:1.9rem;">機能を<span>深掘り</span>する</h2>
+    <p class="sub">各機能の詳しい説明や育て方を確認していきましょう。</p>
+
+    <div class="btn-stack" style="margin-top:28px;" id="detail-buttons">
+      <!-- JS で生成 -->
+    </div>
+
+    <!-- 8機能一覧 -->
+    <div id="func-detail-area" style="display:none;margin-top:24px;">
+      <div class="label" id="func-detail-title"></div>
+      <div class="card" id="func-detail-content" style="margin-top:8px;"></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="label" style="margin-bottom:16px;">8つの機能 一覧</div>
+    <div class="func-grid" id="all-funcs-grid">
+      <!-- JS で生成 -->
+    </div>
+
+    <div class="btn-row" style="margin-top:28px;">
+      <button class="btn btn-secondary" onclick="goto(6)">← 結果に戻る</button>
+      <button class="btn btn-primary" onclick="restartAll()">最初から</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .app -->
+
+<script>
+// ────────────────────────────────
+// State
+// ────────────────────────────────
+const scores = {p3:{},p4:{},p5:{}};
+const answers = {p3:{},p4:{},p5:{}};
+let result1='', result2='', result3='';
+
+// 劣勢機能推定：メイン機能の「対極ペア」を返す
+// 認識: Si↔Ne, Se↔Ni  判断: Ti↔Fe, Te↔Fi
+const inferiorMap = {Si:'Ne',Ne:'Si',Se:'Ni',Ni:'Se',Ti:'Fe',Fe:'Ti',Te:'Fi',Fi:'Te'};
+function inferInferior(m1,m2,m3){
+  // メイン機能の対極が劣勢機能の最有力候補
+  return inferiorMap[m1] || '';
+}
+
+const funcInfo = {
+  Si:{icon:'🏠',name:'Si 内的感覚',short:'経験を大切にする機能',
+    strength:'過去の経験や慣れた感覚を活かしやすい',
+    grow:'新しい可能性（Ne）や行動（Se）に少しずつ踏み出すことが成長につながります',
+    detail:'過去のデータや慣れた感覚を基準にして安心を求める機能。丁寧さと継続力が強みですが、変化への抵抗が出やすいことがあります。'},
+  Se:{icon:'🌍',name:'Se 外的感覚',short:'今この場を捉える機能',
+    strength:'今この場に反応し、行動に移しやすい',
+    grow:'将来の方向性（Ni）や内的価値観（Fi）を意識することで行動に深みが増します',
+    detail:'今この瞬間の現実に即反応する機能。瞬発力と行動力が強みですが、先を見通す視点が薄くなりやすいことがあります。'},
+  Ni:{icon:'🔮',name:'Ni 内的直観',short:'本質と流れを見る機能',
+    strength:'物事の流れや意味を深く捉えやすい',
+    grow:'現実行動（Te/Se）に落とし込む力を育てると、ビジョンが現実になりやすくなります',
+    detail:'物事の本質や未来の流れを内側でプロセスする機能。洞察力が強みですが、考えすぎて行動が遅れることがあります。'},
+  Ne:{icon:'💡',name:'Ne 外的直観',short:'可能性を広げる機能',
+    strength:'可能性や新しい見方を見つけやすい',
+    grow:'自分の本音（Fi）や実行力（Te）を意識することで、アイデアを形にしやすくなります',
+    detail:'外の情報から次々と可能性を見つける機能。創造力が強みですが、決断や完遂が難しくなることがあります。'},
+  Ti:{icon:'⚙️',name:'Ti 内的思考',short:'筋道を整える機能',
+    strength:'筋道を整理し、本質を考えやすい',
+    grow:'外への行動（Te）や人とのつながり（Fe）に目を向けると、思考が現実で活きやすくなります',
+    detail:'内側の論理的一貫性を追求する機能。分析力が強みですが、行動に移ることより考え続けることに陥りやすい面があります。'},
+  Te:{icon:'📊',name:'Te 外的思考',short:'現実を進める機能',
+    strength:'現実的に前へ進めやすい',
+    grow:'内的な価値観（Fi/Ti）を確認することで、結果だけでなく意味のある前進ができます',
+    detail:'効率と結果を重視して外の現実を動かす機能。実行力が強みですが、プロセスや感情を軽視しやすいことがあります。'},
+  Fi:{icon:'💜',name:'Fi 内的感情',short:'本音を大切にする機能',
+    strength:'自分の本音や価値観を大切にしやすい',
+    grow:'外への表現（Fe）や行動（Se/Te）を意識すると、本音が世界に届きやすくなります',
+    detail:'内側の価値観・感情で判断する機能。誠実さが強みですが、自分の感情の中に閉じこもりやすいことがあります。'},
+  Fe:{icon:'🌐',name:'Fe 外的感情',short:'関係を整える機能',
+    strength:'人との調和や空気を整えやすい',
+    grow:'自分自身の本音（Fi）や内的論理（Ti）を大切にすることで、調和が自分を消す方向に向かうのを防げます',
+    detail:'場の調和や人とのつながりを守ろうとする機能。共感力が強みですが、周りに合わせすぎて自分を見失いやすいことがあります。'}
+};
+
+// ────────────────────────────────
+// Navigation
+// ────────────────────────────────
+function goto(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ────────────────────────────────
+// Tab switching
+// ────────────────────────────────
+function switchTab(el,paneId){
+  const tabs=el.closest('.tabs').querySelectorAll('.tab');
+  tabs.forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const container=el.closest('.page-inner');
+  container.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById(paneId).classList.add('active');
+}
+
+// ────────────────────────────────
+// Question flow helper
+// ────────────────────────────────
+function selectChoice(btn, qid, func){
+  // highlight
+  btn.closest('.btn-stack').querySelectorAll('.btn-choice').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  const page = qid.split('-')[0]; // e.g. q3
+  const qNum = parseInt(qid.split('-')[1]);
+
+  if(!answers[page]) answers[page]={};
+  if(!scores[page]) scores[page]={};
+  answers[page]['q'+qNum] = func;
+  scores[page][func] = (scores[page][func]||0)+1;
+
+  // figure out total questions per page
+  const totalQ = page==='q3'?5:4;
+  const nextQ = qNum+1;
+
+  if(nextQ<=totalQ){
+    setTimeout(()=>{
+      document.getElementById(qid).style.display='none';
+      const nextId = page+'-'+nextQ;
+      const nextEl = document.getElementById(nextId);
+      if(nextEl){ nextEl.style.display='block'; nextEl.scrollIntoView({behavior:'smooth',block:'start'}); }
+    },250);
+  } else {
+    // compute result
+    setTimeout(()=>{
+      document.getElementById(qid).style.display='none';
+      computeResult(page);
+    },250);
+  }
+}
+
+// ────────────────────────────────
+// Compute results
+// ────────────────────────────────
+function computeResult(page){
+  const sc = scores[page];
+  const sorted = Object.entries(sc).sort((a,b)=>b[1]-a[1]);
+  const top = sorted[0]?sorted[0][0]:'';
+  const second = sorted[1]?sorted[1][0]:'';
+  const tied = sorted[1] && sorted[1][1]===sorted[0][1];
+
+  const navMap={'q3':'nav3','q4':'nav4','q5':'nav5'};
+  document.getElementById(navMap[page]).style.display='none';
+
+  if(page==='q3'){
+    result1=top;
+    const fi = funcInfo[top]||{};
+    let txt = `あなたは <strong style="color:var(--accent)">${fi.icon||''} ${fi.name||top}</strong> を1番自然に使っている可能性があります。`;
+    if(tied && second) txt += `<br><span style="font-size:.82rem;color:var(--muted);">※ ${funcInfo[second]?.name||second} も候補です。サブ機能との組み合わせで見えてくることがあります。</span>`;
+    document.getElementById('result3-text').innerHTML=txt;
+    document.getElementById('result3').style.display='block';
+    document.getElementById('result3').scrollIntoView({behavior:'smooth',block:'start'});
+  } else if(page==='q4'){
+    result2=top;
+    const fi = funcInfo[top]||{};
+    let txt = `あなたの主機能を支えやすいのは <strong style="color:#6ab8f7">${fi.icon||''} ${fi.name||top}</strong> かもしれません。`;
+    document.getElementById('result4-text').innerHTML=txt;
+    document.getElementById('result4').style.display='block';
+    document.getElementById('result4').scrollIntoView({behavior:'smooth',block:'start'});
+  } else if(page==='q5'){
+    result3=top;
+    const fi = funcInfo[top]||{};
+    let txt = `あなたは疲れた時、<strong style="color:var(--accent2)">${fi.icon||''} ${fi.name||top}</strong> が第3機能として出やすいかもしれません。`;
+    document.getElementById('result5-text').innerHTML=txt;
+    document.getElementById('result5').style.display='block';
+    document.getElementById('result5').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+// ────────────────────────────────
+// Reset pages
+// ────────────────────────────────
+function resetPage(page,total){
+  scores[page]={};answers[page]={};
+  for(let i=1;i<=total;i++){
+    const el=document.getElementById(page+'-'+i);
+    if(el){el.style.display=i===1?'block':'none';el.querySelectorAll('.btn-choice').forEach(b=>b.classList.remove('selected'));}
+  }
+  const navMap={'q3':'nav3','q4':'nav4','q5':'nav5'};
+  const resMap={'q3':'result3','q4':'result4','q5':'result5'};
+  document.getElementById(navMap[page]).style.display='flex';
+  document.getElementById(resMap[page]).style.display='none';
+  document.getElementById(navMap[page]).scrollIntoView({behavior:'smooth'});
+}
+function resetPage3(){resetPage('q3',5);}
+function resetPage4(){resetPage('q4',4);}
+function resetPage5(){resetPage('q5',4);}
+
+// ────────────────────────────────
+// Final result
+// ────────────────────────────────
+function showFinalResult(){
+  goto(6);
+  buildResultPage();
+}
+
+function buildResultPage(){
+  const r1=funcInfo[result1]||{name:result1||'未確定',icon:'',short:'',strength:'',grow:''};
+  const r2=funcInfo[result2]||{name:result2||'未確定',icon:'',short:'',strength:'',grow:''};
+  const r3=funcInfo[result3]||{name:result3||'未確定',icon:'',short:'',strength:'',grow:''};
+  const inferiorKey = inferInferior(result1, result2, result3);
+  const r4=funcInfo[inferiorKey]||{name:'劣勢機能（未確定）',icon:'',short:'突発的に暴走しやすい機能',strength:'',grow:''};
+
+  // Result cards
+  document.getElementById('result-display').innerHTML=`
+    <div class="result-card">
+      <div class="result-rank rank1" style="font-size:.72rem;">メイン</div>
+      <div>
+        <div class="func-label">メイン機能（主機能）</div>
+        <div class="func-main">${r1.icon} ${r1.name}</div>
+        <div class="func-sub">${r1.short}</div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-rank rank2" style="font-size:.72rem;">サブ</div>
+      <div>
+        <div class="func-label">サブ機能（補助機能）</div>
+        <div class="func-main">${r2.icon} ${r2.name}</div>
+        <div class="func-sub">${r2.short}</div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-rank rank3" style="font-size:.72rem;">第3</div>
+      <div>
+        <div class="func-label">第3機能（言い訳パターン）</div>
+        <div class="func-main">${r3.icon} ${r3.name}</div>
+        <div class="func-sub">${r3.short}</div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-rank" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.72rem;flex-shrink:0;background:linear-gradient(135deg,#4a4a5a,#2a2a3a);">劣勢</div>
+      <div>
+        <div class="func-label">劣勢機能（自爆ボタン）</div>
+        <div class="func-main">${r4.icon} ${r4.name}</div>
+        <div class="func-sub">${r4.short}</div>
+      </div>
+    </div>`;
+
+  document.getElementById('result-summary').innerHTML=`<p>あなたはまず <strong style="color:var(--text);">${r1.icon} ${r1.name}</strong>（メイン）を自然に使いやすく、<strong style="color:var(--text);">${r2.icon} ${r2.name}</strong>（サブ）がそれを支え、疲れた時には <strong style="color:var(--text);">${r3.icon} ${r3.name}</strong>（第3）が出やすく、<strong style="color:var(--text);">${r4.icon} ${r4.name}</strong>（劣勢）は突発的に暴走しやすい傾向がありそうです。<br><span style="font-size:.8rem;color:var(--muted);">これは確定ではなく、あなた自身を理解するための仮説です。</span></p>`;
+
+  // Strength
+  document.getElementById('strength-block').innerHTML=`
+    <div class="tip-block"><div class="tip-icon">${r1.icon}</div><p><strong style="color:var(--text);">${r1.name}</strong> によって、あなたは自然に <strong style="color:var(--text);">${r1.strength}</strong> 傾向があります。${r2.name} が育つと、その強みをより安定して活かしやすくなります。</p></div>`;
+
+  // Growth
+  document.getElementById('growth-block').innerHTML=`
+    <div class="tip-block"><div class="tip-icon">🌱</div><p>あなたにとって大切なのは、<strong style="color:var(--text);">${r2.name}</strong>（サブ）を少しずつ育てることです。<br>${r2.grow}</p></div>
+    <div class="tip-block" style="margin-top:10px;border-left:3px solid var(--accent2);"><div class="tip-icon">⚠️</div><p><strong style="color:var(--text);">${r3.name}</strong>（第3）に逃げすぎていないか、ときどき振り返ることが役立ちます。</p></div>
+    <div class="tip-block" style="margin-top:10px;border-left:3px solid #555;"><div class="tip-icon">💥</div><p><strong style="color:var(--text);">${r4.icon} ${r4.name}</strong>（劣勢）は極度に疲弊した時に突発的に現れやすい機能です。サブを鍛えることで発動を抑えやすくなります。</p></div>`;
+}
+
+// Fit buttons
+function selectFit(btn){
+  document.querySelectorAll('.fit-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const t=btn.textContent;
+  const adv=document.getElementById('fit-advice');
+  adv.style.display='block';
+  if(t.includes('しっくり')){
+    adv.innerHTML='<p>✨ しっくり来ている場合は、この並びを出発点に自分の機能をさらに深掘りしてみましょう。</p>';
+  } else if(t.includes('違う')||t.includes('わからない')){
+    adv.innerHTML='<p>💡 しっくり来ない場合は、理想の自分で答えていないか見直してみましょう。子どもの頃の自分や、疲れた時の自分もヒントになります。</p>';
+  } else {
+    adv.innerHTML='<p>🌱 迷うのは自然です。サブ機能を育てる過程で、全体像がよりはっきり見えてきます。</p>';
+  }
+}
+
+// ────────────────────────────────
+// Page 7: Detail
+// ────────────────────────────────
+function buildPage7(){
+  const r1=funcInfo[result1]||{};
+  const r2=funcInfo[result2]||{};
+  const r3=funcInfo[result3]||{};
+  const inferiorKey = inferInferior(result1, result2, result3);
+
+  document.getElementById('detail-buttons').innerHTML=`
+    <button class="btn btn-primary" onclick="showDetail('${result1}')">メイン機能 ${r1.icon||''} ${r1.name||result1} を詳しく見る</button>
+    <button class="btn btn-secondary" onclick="showDetail('${result2}')">サブ機能 ${r2.icon||''} ${r2.name||result2} の育て方を見る</button>
+    <button class="btn btn-secondary" onclick="showDetail('${result3}')">第3機能 ${r3.icon||''} ${r3.name||result3} の偏り方を見る</button>
+    <button class="btn btn-secondary" style="border-color:#555;" onclick="showDetail('${inferiorKey}')">劣勢機能 ${funcInfo[inferiorKey]?.icon||''} ${funcInfo[inferiorKey]?.name||'未確定'} について知る</button>
+    <button class="btn btn-ghost" onclick="scrollToAll()">8つの機能一覧を見る ↓</button>`;
+
+  // All funcs grid
+  let grid='';
+  Object.entries(funcInfo).forEach(([k,v])=>{
+    grid+=`<div class="func-item" onclick="showDetail('${k}')" style="cursor:pointer;">
+      <div class="func-name">${v.icon} ${v.name}</div>
+      <div class="func-desc">${v.short}</div>
+    </div>`;
+  });
+  document.getElementById('all-funcs-grid').innerHTML=grid;
+}
+
+function showDetail(key){
+  const fi=funcInfo[key];
+  if(!fi) return;
+  const area=document.getElementById('func-detail-area');
+  document.getElementById('func-detail-title').textContent=fi.icon+' '+fi.name;
+  document.getElementById('func-detail-content').innerHTML=`
+    <p style="font-size:.9rem;line-height:1.7;">${fi.detail}</p>
+    <hr class="divider" style="margin:12px 0;">
+    <p style="font-size:.85rem;color:var(--muted);">💪 強み：${fi.strength}</p>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:8px;">🌱 成長のポイント：${fi.grow}</p>`;
+  area.style.display='block';
+  area.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function scrollToAll(){
+  document.getElementById('all-funcs-grid').scrollIntoView({behavior:'smooth'});
+}
+
+// Override goto for page 7
+const origGoto=goto;
+window.goto=function(n){
+  origGoto(n);
+  if(n===7) buildPage7();
+};
+
+// ────────────────────────────────
+// Restart
+// ────────────────────────────────
+function restartAll(){
+  Object.keys(scores).forEach(p=>{scores[p]={};});
+  Object.keys(answers).forEach(p=>{answers[p]={};});
+  result1='';result2='';result3='';
+  resetPage('q3',5);
+  resetPage('q4',4);
+  resetPage('q5',4);
+  goto(1);
+}
+
+// ────────────────────────────────
+// Hint
+// ────────────────────────────────
+function showHint3(){
+  alert('💡 ヒント\n\n子どもの頃の自分を思い出して答えてみましょう。\n「理想の自分」や「なりたい自分」ではなく、\n自然にやってしまうことを選ぶのがポイントです。');
+}
+</script>
+</body>
+</html>
